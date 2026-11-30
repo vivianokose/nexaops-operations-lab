@@ -255,3 +255,18 @@ Everything else lives inside nexaops-operations-lab under its module folder.
 - Sealed files in clearops-gitops cannot be decrypted any more (key died with the cluster). Reseal on rebuild.
 
 **Docs:** 12.5-gitops-argocd/README.md, architecture.png/.svg, runbooks/gitops-rollback.md, jenkins/, final-state.txt, 26 screenshots (PRs #39, #40, plus the diagram PR).
+
+## Module 13: Python for DevOps
+
+**Date:** 30 November 2026
+**Provider:** AWS, account 948102249482 (IAM user crixtal), us-east-1
+**Repos:** nexaops-operations-lab/13-python (scripts + docs), github.com/vivianokose/tagaudit (tool + CI)
+
+| Resource | Details | Lifetime | Status |
+|---|---|---|---|
+| EC2 instance i-077c4ba62abba8be0 | t3.micro, Amazon Linux 2023 (SSM-resolved AMI), default VPC, no key pair, tagged Name/Project/Env/Module and deliberately missing Owner | about 5 minutes | Terminated, confirmed with `aws ec2 wait instance-terminated` |
+
+- Pre-flight: caller identity confirmed, both budget alarms present (clearops-eks-monthly, stackforge-monthly-budget), default VPC present.
+- Purpose: a real target for `tagaudit ec2`. It flagged the missing Owner tag (exit 1), passed after the tag was added (exit 0), and showed no instances after termination.
+- Nothing left running. No volumes, IPs or security groups created beyond the instance's own root volume, which was deleted on termination.
+- Local only: Phase 1 scripts use a venv at 13-python/.venv (gitignored). tagaudit uses uv's .venv (gitignored).
