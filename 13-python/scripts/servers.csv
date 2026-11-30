@@ -1,0 +1,6 @@
+hostname,ip_address,environment,os,cpu_cores,ram_gb,disk_gb,owner,last_patched
+pulsehealth-api-01,10.0.1.10,production,Ubuntu 22.04,4,8,100,platform-team,2024-01-15
+pulsehealth-api-02,10.0.1.11,production,Ubuntu 22.04,4,8,100,platform-team,2024-01-15
+pulsehealth-db-01,10.0.3.10,production,Ubuntu 22.04,8,32,500,dba-team,2024-01-10
+pulsehealth-dev-01,10.0.2.20,dev,Ubuntu 22.04,2,4,50,crystal,2023-12-01
+pulsehealth-staging-01,10.0.2.30,staging,Ubuntu 22.04,4,8,100,platform-team,2024-01-05
