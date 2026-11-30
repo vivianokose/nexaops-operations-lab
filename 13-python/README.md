@@ -4,6 +4,8 @@ Five small Python tools that take over manual checks for **PulseHealth**, a heal
 
 The second half of this module turns these skills into a real, installable tool: **[tagaudit](https://github.com/vivianokose/tagaudit)**, which audits AWS EC2 instances for missing tags.
 
+![Module 13 architecture](architecture.png)
+
 ---
 
 ## The scripts
@@ -72,6 +74,32 @@ Reads the server spreadsheet and totals CPU, RAM and disk per environment.
 ![CSV inventory totals](screenshots/m13-05-csv-inventory.png)
 
 **The trap it avoids:** everything read from a CSV arrives as text, and text compares letter by letter, so `"32" > "8"` is **False**. The script converts number columns with `int()` as soon as each row is read.
+
+---
+
+## Phase 2: tagaudit, a real tool against real AWS
+
+Untagged cloud resources are how bills grow quietly. Nobody knows who owns a server, so nobody dares delete it. **[tagaudit](https://github.com/vivianokose/tagaudit)** lists every live EC2 instance missing a required tag (`Project`, `Owner`, `Env` by default) and exits with code 1, so it can fail a pipeline.
+
+It lives in its own repo because it's a standalone, installable tool with its own CI. Built with `uv`, `typer`, `rich` and `boto3`, checked by `ruff` and `mypy --strict`, and tested with `pytest` against mocked AWS responses.
+
+**Quality checks pass locally:** lint, strict types, 5 tests, 94% coverage.
+
+![Ruff, mypy and pytest all passing](screenshots/m13-06-tagaudit-checks.png)
+
+**Breaking the rule on purpose.** I launched a t3.micro with every tag except `Owner`. tagaudit caught it and exited 1.
+
+![tagaudit flags the missing Owner tag](screenshots/m13-07-tagaudit-caught.png)
+
+**Fixing it.** After adding the tag, the audit went green and exited 0. The instance was then terminated and confirmed gone in the same session.
+
+![tagaudit passes after the tag is added](screenshots/m13-08-tagaudit-fixed.png)
+
+**CI on every push.** GitHub Actions runs the same lint, type and test checks.
+
+![GitHub Actions run passing](screenshots/m13-09-ci-green.png)
+
+**Bugs fixed from the original lab:** a mutable default argument, a "no violations" message that only appeared when there were no instances at all, missing `boto3` and type-stub dependencies, and terminated instances being reported as if they were still live.
 
 ---
 
