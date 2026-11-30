@@ -1,0 +1,30 @@
+{
+  "last_updated": "2024-02-01T08:00:00Z",
+  "environment": "production",
+  "services": [
+    {
+      "name": "api-gateway",
+      "version": "2.4.1",
+      "replicas": 3,
+      "healthy_replicas": 3,
+      "endpoints": ["/health", "/v1/patients", "/v1/appointments"],
+      "dependencies": ["auth-service", "database"]
+    },
+    {
+      "name": "auth-service",
+      "version": "1.9.0",
+      "replicas": 2,
+      "healthy_replicas": 2,
+      "endpoints": ["/health", "/v1/auth/login", "/v1/auth/refresh"],
+      "dependencies": ["database"]
+    },
+    {
+      "name": "notification-service",
+      "version": "1.2.3",
+      "replicas": 2,
+      "healthy_replicas": 1,
+      "endpoints": ["/health", "/v1/notify"],
+      "dependencies": ["message-queue"]
+    }
+  ]
+}
