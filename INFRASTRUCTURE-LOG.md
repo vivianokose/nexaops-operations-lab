@@ -270,3 +270,27 @@ Everything else lives inside nexaops-operations-lab under its module folder.
 - Purpose: a real target for `tagaudit ec2`. It flagged the missing Owner tag (exit 1), passed after the tag was added (exit 0), and showed no instances after termination.
 - Nothing left running. No volumes, IPs or security groups created beyond the instance's own root volume, which was deleted on termination.
 - Local only: Phase 1 scripts use a venv at 13-python/.venv (gitignored). tagaudit uses uv's .venv (gitignored).
+
+## Module 14: Automation with Python (boto3)
+
+**Date:** 11 to 12 December 2026
+**Provider:** AWS, account 948102249482 (IAM user crixtal), us-east-1
+**Repos:** nexaops-operations-lab/14-automation (docs), github.com/vivianokose/stackforge-automation (awstools CLI + CI)
+
+| Resource | Details | Lifetime | Status |
+|---|---|---|---|
+| EC2 instance i-08ffbcc6367207bfb | t3.micro `m14-sentinel`, Amazon Linux 2023 (SSM-resolved AMI), default VPC, no key pair, IMDSv2 required, root volume tagged Backup=true | about 14 hours (11 Dec 23:00 to 12 Dec 13:05 WAT) | Terminated by teardown.sh |
+| EBS snapshot snap-024cf8883932207f3 | 8 GiB volume, 1.61 GiB stored, tagged AutomatedBy=awstools | about 14 hours | Deleted by `awstools prune --apply` |
+| S3 buckets m14-vivian-good-20261211, m14-vivian-bad-20261211 | Empty; good had versioning on, bad had it off on purpose | about 14 hours | Deleted by teardown.sh |
+| CloudWatch custom metric awstools/uptime (Up) | 3 URL series | n/a | Left behind on purpose |
+
+- Pre-flight: caller identity confirmed, both budget alarms present (clearops-eks-monthly, stackforge-monthly-budget), default VPC present.
+- Planned for about 2 hours. A nap turned the session into an overnight run, so it ran about 14 hours. Cost is still cents for a t3.micro, one small snapshot and two empty buckets.
+- awstools proved itself live: inventory flagged a removed Environment tag, snapshot ran once then skipped, prune dry-run listed only its own snapshot, s3-audit exited 1 on the unversioned bucket, uptime alerted Slack, cpu flagged the idle instance (0.55%), stale found the stopped instance.
+- Real finding: https://viviancloud.site returned 404 during the uptime check. To investigate separately.
+- Cron (every 5 minutes, WSL) logged 7 runs in about 12 hours. The laptop slept, so the log has gaps. Cron line removed.
+- Teardown verified with direct AWS queries: 0 instances, 0 volumes, 0 snapshots, 0 buckets. The script's own verify lines printed garbled (labels overwritten); the script source was checked and is fine. Cause not yet confirmed.
+- Left behind on purpose: custom metric data (cannot be deleted, no new data means no charge, expires after 15 months).
+- Local only: `awstools` installed with `uv tool install`; webhook secret in ~/.config/awstools/env (chmod 600, not in git).
+
+**Docs:** 14-automation/README.md, architecture.png/.svg, runbooks/awstools.md, 17 screenshots (m14-sentinel-001 to 016, plus 007-II).
